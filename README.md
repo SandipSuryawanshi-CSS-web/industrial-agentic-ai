@@ -12,11 +12,11 @@ limits alone caught 2.4% of those readings. The anomaly model caught 99.95%.
 
 ```mermaid
 flowchart TD
-    IN["&nbsp;Alert and telemetry&nbsp;"] --> T["&nbsp;Telemetry agent&nbsp;"]
-    T --> D["&nbsp;Document agent&nbsp;"]
-    D --> S["&nbsp;Safety agent&nbsp;"]
-    S --> L["&nbsp;Summary agent&nbsp;"]
-    L --> OUT["&nbsp;Status, actions and sources&nbsp;"]
+    IN["Plant alert"] --> T["Telemetry agent"]
+    T --> D["Document agent"]
+    D --> S["Safety agent"]
+    S --> L["Summary agent"]
+    L --> OUT["Diagnosis"]
 ```
 
 | Agent | What it does |
