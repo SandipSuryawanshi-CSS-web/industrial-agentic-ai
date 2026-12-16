@@ -1,0 +1,7 @@
+# Azure OpenAI, Azure AI Search, MQTT and MLflow. Not needed for offline use.
+-r requirements.txt
+azure-identity==1.27.1
+azure-search-documents==12.1.0
+openai==3.70.0
+paho-mqtt==2.2.0
+mlflow-skinny==3.18.1

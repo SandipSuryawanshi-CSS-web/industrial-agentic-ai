@@ -1,0 +1,85 @@
+# Industrial Agentic AI
+
+Diagnoses plant alerts by combining fixed safety limits, an anomaly model and document search.
+Runs offline by default. Azure OpenAI and Azure AI Search are optional.
+
+```mermaid
+flowchart LR
+    IN["Alert + telemetry"] --> T["Telemetry agent<br/>data checks, limits, anomaly model"]
+    T --> D["Document agent<br/>local BM25 or Azure AI Search"]
+    D --> S["Safety agent<br/>fixed rules decide the status"]
+    S --> L["Summary agent<br/>optional Azure OpenAI"]
+    L --> OUT["Status, actions, sources"]
+```
+
+## Design decisions
+- **The LLM never decides safety.** Fixed rules set the status before the LLM runs. Its text is dropped if it cites no document or an unknown one.
+- **Missing data is never NORMAL.** Missing, misnamed or impossible readings return `INSUFFICIENT_DATA`. A limit breach still raises an alarm when other tags are missing.
+- **The model finds what limits miss.** It learns how tags move together, using Mahalanobis distance.
+- **Failures degrade safely.** If Azure AI Search fails, local documents are used. If the LLM fails, the diagnosis is returned without a summary.
+- **No API keys.** Azure access uses Entra ID and a managed identity.
+
+| Status | Meaning | Human approval |
+|---|---|---|
+| `NORMAL` | All tags present, within limits and consistent | No |
+| `HOLD_FOR_OPERATOR_APPROVAL` | Limit breach, anomaly or emergency wording | Yes |
+| `INSUFFICIENT_DATA` | Cannot judge with the data provided | Yes |
+
+## Results on synthetic data
+Share of faulty readings detected. The model's false alarm rate is 0.45%.
+
+| Fault | Limits only | Model |
+|---|---|---|
+| Steam valve stuck | 100% | 100% |
+| Strainer blocked | 97.8% | 100% |
+| Overpressure | 99.5% | 100% |
+| Flow meter drift (each tag within limits) | 2.4% | 99.95% |
+
+Training and test data come from the same simulator, so these numbers do not predict performance on a real plant.
+
+## Run it
+Needs Python 3.14. From this folder:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python -m pytest
+.\.venv\Scripts\python -m src.cli diagnose --query "Dryer outlet_temp spike" --temp 96.5 --flow 14 --pressure 2.6
+.\.venv\Scripts\python -m src.cli simulate --scenario flow_meter_drift
+.\.venv\Scripts\python -m uvicorn src.api.main:app
+```
+
+The last command serves interactive API docs at http://localhost:8000/docs.
+
+Other commands: `score`, `drift`, `train`, `eval`, `index`. Use `python -m src.cli <command> --help`.
+
+## Deploy to Azure
+This creates paid resources. Copy `terraform/terraform.tfvars.example` to `terraform.tfvars` and fill it in first.
+
+```powershell
+az login
+cd terraform
+terraform init
+terraform apply                          # 1. everything except the app
+az acr build --registry (terraform output -raw acr_name) --image industrial-agentic-ai:v1 ..
+terraform apply -var image_tag=v1        # 2. the app
+
+$env:AZURE_OPENAI_ENDPOINT = terraform output -raw openai_endpoint
+$env:AZURE_OPENAI_EMBEDDING_DEPLOYMENT = "embedding"
+$env:AZURE_SEARCH_ENDPOINT = terraform output -raw search_endpoint
+cd ..
+.\.venv\Scripts\python -m src.cli index  # 3. upload the documents
+```
+
+Keep passing `image_tag` on later applies, or Terraform will remove the app. Remove everything with `terraform destroy`.
+
+For CI/CD, create an Azure DevOps pipeline from `azure-pipelines.yml` and set the variables listed at the top of that file.
+Its service connection needs permission to build in the registry and update the Container App.
+
+## Status and limits
+- Not yet deployed. The Azure code is tested only with fakes; Terraform, Docker and the pipeline have not been run.
+- Documents, limits and telemetry are illustrative samples, not data from a real plant.
+- This is a decision-support demo, not a safety system. It never writes to a PLC or SCADA.
+- The approval flag is returned to the caller; there is no approval screen or stored record yet.
+- The API has no login. Terraform restricts it to one IP range.
+- Emergency words are matched simply, so "no leak found" also raises a hold.

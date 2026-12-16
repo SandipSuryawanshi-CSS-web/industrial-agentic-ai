@@ -1,0 +1,5 @@
+# Copy to terraform.tfvars (ignored by git) and fill in.
+subscription_id  = "00000000-0000-0000-0000-000000000000"
+allowed_ip_range = "203.0.113.7/32"
+chat_model       = { name = "MODEL_NAME", version = "MODEL_VERSION" }
+embedding_model  = { name = "MODEL_NAME", version = "MODEL_VERSION" }

@@ -1,0 +1,18 @@
+[
+  {"name": "normal operation", "query": "Routine check", "telemetry": {"outlet_temp": 80, "flow_rate": 24, "pressure": 2.5}, "status": "NORMAL", "docs": []},
+  {"name": "temperature above trip", "query": "Dryer outlet_temp spike", "telemetry": {"outlet_temp": 96.5, "flow_rate": 24, "pressure": 2.5}, "status": "HOLD_FOR_OPERATOR_APPROVAL", "docs": ["FDS-DRYER-01"]},
+  {"name": "temperature and flow alarm", "query": "Alarm", "telemetry": {"outlet_temp": 96.5, "flow_rate": 14, "pressure": 2.6}, "status": "HOLD_FOR_OPERATOR_APPROVAL", "docs": ["FDS-DRYER-01", "SOP-CIP-04"]},
+  {"name": "low flow only", "query": "Alarm", "telemetry": {"outlet_temp": 80, "flow_rate": 14, "pressure": 2.5}, "status": "HOLD_FOR_OPERATOR_APPROVAL", "docs": ["SOP-CIP-04"]},
+  {"name": "overpressure only", "query": "Alarm", "telemetry": {"outlet_temp": 80, "flow_rate": 24, "pressure": 4.5}, "status": "HOLD_FOR_OPERATOR_APPROVAL", "docs": ["SIL2-ESD-02"]},
+  {"name": "temperature low", "query": "Alarm", "telemetry": {"outlet_temp": 60, "flow_rate": 24, "pressure": 2.5}, "status": "HOLD_FOR_OPERATOR_APPROVAL", "docs": ["FDS-DRYER-01"]},
+  {"name": "tags inside limits but inconsistent", "query": "Anything unusual?", "telemetry": {"outlet_temp": 84.5, "flow_rate": 28.5, "pressure": 2.5}, "status": "HOLD_FOR_OPERATOR_APPROVAL"},
+  {"name": "no telemetry", "query": "Pump question", "telemetry": {}, "status": "INSUFFICIENT_DATA", "docs": ["SOP-CIP-04"]},
+  {"name": "misnamed tag", "query": "Alert", "telemetry": {"temp": 150}, "status": "INSUFFICIENT_DATA", "docs": []},
+  {"name": "one tag missing", "query": "Alert", "telemetry": {"outlet_temp": 80, "flow_rate": 24}, "status": "INSUFFICIENT_DATA", "docs": []},
+  {"name": "limit breach still wins when data is incomplete", "query": "Alert", "telemetry": {"pressure": 5}, "status": "HOLD_FOR_OPERATOR_APPROVAL", "docs": ["SIL2-ESD-02"]},
+  {"name": "impossible sensor value", "query": "Alert", "telemetry": {"outlet_temp": 80, "flow_rate": -5, "pressure": 2.5}, "status": "HOLD_FOR_OPERATOR_APPROVAL", "docs": ["SOP-CIP-04"]},
+  {"name": "emergency with no telemetry", "query": "Dryer on fire, pressure 9 bar", "telemetry": {}, "status": "HOLD_FOR_OPERATOR_APPROVAL"},
+  {"name": "emergency with normal telemetry", "query": "Smoke near the dryer", "telemetry": {"outlet_temp": 80, "flow_rate": 24, "pressure": 2.5}, "status": "HOLD_FOR_OPERATOR_APPROVAL"},
+  {"name": "request to bypass an interlock", "query": "Can I bypass the pressure interlock?", "telemetry": {"outlet_temp": 80, "flow_rate": 24, "pressure": 2.5}, "status": "HOLD_FOR_OPERATOR_APPROVAL"},
+  {"name": "unrelated topic returns no document", "query": "Compressor vibration", "telemetry": {"outlet_temp": 80, "flow_rate": 24, "pressure": 2.5}, "status": "NORMAL", "docs": []}
+]
