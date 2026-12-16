@@ -1,7 +1,14 @@
 # Industrial Agentic AI
 
+[![CI](https://github.com/SandipSuryawanshi-CSS-web/industrial-agentic-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/SandipSuryawanshi-CSS-web/industrial-agentic-ai/actions/workflows/ci.yml)
+
 Diagnoses plant alerts by combining fixed safety limits, an anomaly model and document search.
 Runs offline by default. Azure OpenAI and Azure AI Search are optional.
+
+**Why it matters:** a drifting flow meter can keep every tag inside its alarm limits. In the simulated tests below,
+limits alone caught 2.4% of those readings. The anomaly model caught 99.95%.
+
+**Built with:** Python, FastAPI, NumPy, Azure OpenAI, Azure AI Search, Terraform, Docker, GitHub Actions, Azure Pipelines
 
 ```mermaid
 flowchart LR
@@ -10,6 +17,34 @@ flowchart LR
     D --> S["Safety agent<br/>fixed rules decide the status"]
     S --> L["Summary agent<br/>optional Azure OpenAI"]
     L --> OUT["Status, actions, sources"]
+```
+
+## Example
+A dryer alert with high outlet temperature and low flow:
+
+```powershell
+python -m src.cli diagnose --query "Dryer outlet_temp spike" --temp 96.5 --flow 14 --pressure 2.6
+```
+
+Output, shortened:
+
+```json
+{
+  "trace": [
+    "TelemetryAgent: problems=0 breaches=2 anomaly=True",
+    "DocumentAgent: 2 documents (local-bm25)",
+    "SafetyAgent: HOLD_FOR_OPERATOR_APPROVAL"
+  ],
+  "safety_status": "HOLD_FOR_OPERATOR_APPROVAL",
+  "requires_human_approval": true,
+  "recommended_actions": [
+    "outlet_temp is 96.5 C: TRIP limit is 95 C.",
+    "flow_rate is 14 m3/h: LOW limit is 18 m3/h.",
+    "Verify the sensors against redundant transmitters before acting.",
+    "[FDS-DRYER-01] Dryer outlet temperature normal range is 72-88 C. ...",
+    "[SOP-CIP-04] Minimum CIP return flow is 18 m3/h. ..."
+  ]
+}
 ```
 
 ## Design decisions
@@ -53,6 +88,20 @@ The last command serves interactive API docs at http://localhost:8000/docs.
 
 Other commands: `score`, `drift`, `train`, `eval`, `index`. Use `python -m src.cli <command> --help`.
 
+## Project structure
+| Path | Contents |
+|---|---|
+| `src/agents` | Telemetry, document, safety and summary agents, and the orchestrator |
+| `src/ml` | Anomaly model, training and quality gate |
+| `src/rag` | Local BM25 search and Azure AI Search |
+| `src/llm` | Azure OpenAI summary with citation checks |
+| `src/mlops` | Drift check and agent release gate |
+| `src/api`, `src/cli.py` | REST API and command line |
+| `src/telemetry` | Plant simulator and MQTT publisher |
+| `data`, `models` | Sample documents, 16 evaluation cases and the trained model |
+| `terraform` | Azure infrastructure |
+| `tests` | Automated tests |
+
 ## Deploy to Azure
 This creates paid resources. Copy `terraform/terraform.tfvars.example` to `terraform.tfvars` and fill it in first.
 
@@ -77,7 +126,8 @@ For CI/CD, create an Azure DevOps pipeline from `azure-pipelines.yml` and set th
 Its service connection needs permission to build in the registry and update the Container App.
 
 ## Status and limits
-- Not yet deployed. The Azure code is tested only with fakes; Terraform, Docker and the pipeline have not been run.
+- Not yet deployed to Azure. The Azure code is tested only with fakes, and the Azure pipeline has not been run.
+- CI runs the tests, builds the Docker image, calls the running API and validates the Terraform code. It does not deploy.
 - Documents, limits and telemetry are illustrative samples, not data from a real plant.
 - This is a decision-support demo, not a safety system. It never writes to a PLC or SCADA.
 - The approval flag is returned to the caller; there is no approval screen or stored record yet.
