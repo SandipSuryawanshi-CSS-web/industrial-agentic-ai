@@ -11,13 +11,20 @@ limits alone caught 2.4% of those readings. The anomaly model caught 99.95%.
 **Built with:** Python, FastAPI, NumPy, Azure OpenAI, Azure AI Search, Terraform, Docker, GitHub Actions, Azure Pipelines
 
 ```mermaid
-flowchart LR
-    IN["Alert + telemetry"] --> T["Telemetry agent<br/>data checks, limits, anomaly model"]
-    T --> D["Document agent<br/>local BM25 or Azure AI Search"]
-    D --> S["Safety agent<br/>fixed rules decide the status"]
-    S --> L["Summary agent<br/>optional Azure OpenAI"]
-    L --> OUT["Status, actions, sources"]
+flowchart TD
+    IN["&nbsp;Alert and telemetry&nbsp;"] --> T["&nbsp;Telemetry agent&nbsp;"]
+    T --> D["&nbsp;Document agent&nbsp;"]
+    D --> S["&nbsp;Safety agent&nbsp;"]
+    S --> L["&nbsp;Summary agent&nbsp;"]
+    L --> OUT["&nbsp;Status, actions and sources&nbsp;"]
 ```
+
+| Agent | What it does |
+|---|---|
+| Telemetry | Checks data quality, alarm limits and the anomaly model |
+| Document | Finds procedures with local BM25 or Azure AI Search |
+| Safety | Sets the status with fixed rules |
+| Summary | Optionally explains the result with Azure OpenAI |
 
 ## Example
 A dryer alert with high outlet temperature and low flow:
