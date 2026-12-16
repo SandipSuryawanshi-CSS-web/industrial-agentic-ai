@@ -1,4 +1,5 @@
 """Checks our calls to the Azure SDK using fakes. This does not contact Azure."""
+
 from types import SimpleNamespace
 
 import pytest

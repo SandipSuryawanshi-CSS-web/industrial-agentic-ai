@@ -1,7 +1,8 @@
 """Optional LLM explanation. It is advisory text only and can never change the safety status."""
+
 import json
 import re
-from typing import Any, Dict, Optional
+from typing import Any
 
 from src.settings import Settings, openai_client
 
@@ -19,9 +20,11 @@ class Summarizer:
         self.settings = settings
         self.client = client or openai_client(settings)
 
-    def summarize(self, state: Dict[str, Any]) -> Optional[str]:
+    def summarize(self, state: dict[str, Any]) -> str | None:
         """Return a summary, or None if the answer has no valid citations."""
-        data = {k: state.get(k) for k in ("query", "telemetry", "safety_status", "breaches", "ml_result", "rag_context")}
+        data = {
+            k: state.get(k) for k in ("query", "telemetry", "safety_status", "breaches", "ml_result", "rag_context")
+        }
         response = self.client.chat.completions.create(
             model=self.settings.chat_deployment,
             messages=[

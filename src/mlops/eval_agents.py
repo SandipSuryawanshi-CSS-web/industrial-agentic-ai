@@ -1,18 +1,19 @@
 """Release gate: every case in data/eval_cases.json must pass."""
+
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 from src.agents.orchestrator import Orchestrator
 
 CASES_PATH = Path(__file__).resolve().parents[2] / "data" / "eval_cases.json"
 
 
-def run_eval(orchestrator: Orchestrator | None = None) -> Dict[str, Any]:
+def run_eval(orchestrator: Orchestrator | None = None) -> dict[str, Any]:
     orchestrator = orchestrator or Orchestrator()
     cases = json.loads(CASES_PATH.read_text(encoding="utf-8"))
-    failures: List[str] = []
+    failures: list[str] = []
     for case in cases:
         result = orchestrator.run(case["query"], case["telemetry"])
         docs = [d["doc"] for d in result["rag_context"]]

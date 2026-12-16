@@ -1,7 +1,8 @@
 """Train, evaluate and gate the anomaly model."""
+
 import os
 from pathlib import Path
-from typing import Any, Dict, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -13,14 +14,14 @@ MIN_RECALL = 0.95
 MAX_FALSE_ALARM_RATE = 0.02
 
 
-def evaluate(model: AnomalyModel, n: int = 2000, seed: int = 100) -> Dict[str, Any]:
+def evaluate(model: AnomalyModel, n: int = 2000, seed: int = 100) -> dict[str, Any]:
     """Evaluate on data that was not used for fitting or for setting the threshold."""
 
     def model_flags(x: np.ndarray) -> np.ndarray:
         return model.distances(x) > model.threshold
 
     def limit_flags(x: np.ndarray) -> np.ndarray:
-        return np.array([bool(limit_breaches(dict(zip(FEATURES, row)))) for row in x])
+        return np.array([bool(limit_breaches(dict(zip(FEATURES, row, strict=True)))) for row in x])
 
     normal = generate("normal", n, seed)
     faults = {name: generate(name, n, seed + i) for i, name in enumerate(FAULTS, start=1)}
@@ -33,11 +34,11 @@ def evaluate(model: AnomalyModel, n: int = 2000, seed: int = 100) -> Dict[str, A
     }
 
 
-def passes_gate(metrics: Dict[str, Any]) -> bool:
+def passes_gate(metrics: dict[str, Any]) -> bool:
     return metrics["min_recall"] >= MIN_RECALL and metrics["false_alarm_rate"] <= MAX_FALSE_ALARM_RATE
 
 
-def train(path: Path = MODEL_PATH, n: int = 5000, seed: int = 42) -> Tuple[AnomalyModel, Dict[str, Any]]:
+def train(path: Path = MODEL_PATH, n: int = 5000, seed: int = 42) -> tuple[AnomalyModel, dict[str, Any]]:
     """Train a model and save it only if it passes the quality gate."""
     model = AnomalyModel.fit(generate("normal", n, seed), generate("normal", n, seed + 1))
     metrics = evaluate(model)
@@ -50,7 +51,7 @@ def train(path: Path = MODEL_PATH, n: int = 5000, seed: int = 42) -> Tuple[Anoma
     return model, metrics
 
 
-def _log_to_mlflow(path: Path, metrics: Dict[str, Any], n: int, seed: int) -> None:
+def _log_to_mlflow(path: Path, metrics: dict[str, Any], n: int, seed: int) -> None:
     import mlflow
 
     mlflow.set_experiment("industrial-anomaly")

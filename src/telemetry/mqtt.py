@@ -1,9 +1,10 @@
 """Optional MQTT publisher (needs requirements-integrations.txt)."""
+
 import json
-from typing import Dict, Iterable
+from collections.abc import Iterable
 
 
-def publish(readings: Iterable[Dict[str, float]], host: str, port: int = 1883, topic: str = "plant/dryer01") -> int:
+def publish(readings: Iterable[dict[str, float]], host: str, port: int = 1883, topic: str = "plant/dryer01") -> int:
     import paho.mqtt.client as mqtt
 
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)

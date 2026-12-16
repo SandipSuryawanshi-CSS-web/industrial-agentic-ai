@@ -1,7 +1,7 @@
 import argparse
 import json
 import sys
-from typing import Any, Dict
+from typing import Any
 
 from src.agents.orchestrator import Orchestrator
 from src.ml.anomaly import score_telemetry
@@ -19,7 +19,7 @@ def _add_tags(parser: argparse.ArgumentParser) -> None:
         parser.add_argument(f"--{_FLAGS[tag]}", dest=tag, type=float, help=f"{tag} reading")
 
 
-def _telemetry(args: argparse.Namespace) -> Dict[str, float]:
+def _telemetry(args: argparse.Namespace) -> dict[str, float]:
     """Only tags the user supplied. Missing ones are reported, never filled in."""
     return {tag: getattr(args, tag) for tag in FEATURES if getattr(args, tag) is not None}
 

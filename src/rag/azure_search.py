@@ -1,11 +1,12 @@
 """Azure AI Search: hybrid (keyword + vector) retrieval and index creation."""
-from typing import List, Sequence
+
+from collections.abc import Sequence
 
 from src.rag.retriever import Doc, load_docs
 from src.settings import Settings, openai_client
 
 
-def _embed(client, settings: Settings, texts: List[str]) -> List[List[float]]:
+def _embed(client, settings: Settings, texts: list[str]) -> list[list[float]]:
     result = client.embeddings.create(model=settings.embedding_deployment, input=texts)
     return [item.embedding for item in result.data]
 
@@ -23,7 +24,7 @@ class AzureSearchRetriever:
             search = SearchClient(settings.search_endpoint, settings.search_index, DefaultAzureCredential())
         self.client = search
 
-    def search(self, query: str, tags: Sequence[str] = (), top: int = 3) -> List[Doc]:
+    def search(self, query: str, tags: Sequence[str] = (), top: int = 3) -> list[Doc]:
         from azure.search.documents.models import VectorizedQuery
 
         text = " ".join([query, *(t.replace("_", " ") for t in tags)])
@@ -78,7 +79,9 @@ def build_index(settings: Settings, index_client=None, search=None, openai=None)
             ),
         )
     )
-    results = search.upload_documents([{**d, "id": d["doc"], "embedding": v} for d, v in zip(docs, vectors)])
+    results = search.upload_documents(
+        [{**d, "id": d["doc"], "embedding": v} for d, v in zip(docs, vectors, strict=True)]
+    )
     failed = [r.key for r in results if not r.succeeded]
     if failed:
         raise RuntimeError(f"failed to index: {failed}")

@@ -1,16 +1,12 @@
-# Repository root is the parent folder, so paths include the project folder.
 # Set these pipeline variables: azureServiceConnection, acrName, resourceGroup, containerAppName.
 trigger:
   branches:
     include: [main]
-  paths:
-    include: [04-industrial-agentic-ai-mlops/*]
 
 pool:
   vmImage: ubuntu-latest
 
 variables:
-  projectDir: 04-industrial-agentic-ai-mlops
   imageName: industrial-agentic-ai
 
 stages:
@@ -19,7 +15,6 @@ stages:
       - job: Test
         steps:
           - script: docker build --target test .
-            workingDirectory: $(projectDir)
             displayName: Unit tests and agent release gate
 
   - stage: Deploy
@@ -34,7 +29,6 @@ stages:
               azureSubscription: $(azureServiceConnection)
               scriptType: bash
               scriptLocation: inlineScript
-              workingDirectory: $(projectDir)
               inlineScript: |
                 set -euo pipefail
                 az acr build --registry "$(acrName)" --image "$(imageName):$(Build.BuildId)" .

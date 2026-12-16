@@ -1,9 +1,11 @@
 """Document retrieval: local BM25 by default, Azure AI Search hybrid when configured."""
+
 import math
 import re
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict, List, Protocol, Sequence
+from typing import Protocol
 
 DOCS_DIR = Path(__file__).resolve().parents[2] / "data" / "docs"
 _STOPWORDS = set(
@@ -12,16 +14,16 @@ _STOPWORDS = set(
 )
 _SYNONYMS = {"temp": "temperature", "cleaning": "cip"}
 
-Doc = Dict[str, str]
+Doc = dict[str, str]
 
 
 class Retriever(Protocol):
     name: str
 
-    def search(self, query: str, tags: Sequence[str] = (), top: int = 3) -> List[Doc]: ...
+    def search(self, query: str, tags: Sequence[str] = (), top: int = 3) -> list[Doc]: ...
 
 
-def load_docs(folder: Path = DOCS_DIR) -> List[Doc]:
+def load_docs(folder: Path = DOCS_DIR) -> list[Doc]:
     docs = []
     for path in sorted(folder.glob("*.md")):
         _, header, body = path.read_text(encoding="utf-8").split("---", 2)
@@ -32,7 +34,7 @@ def load_docs(folder: Path = DOCS_DIR) -> List[Doc]:
     return docs
 
 
-def tokenize(text: str) -> List[str]:
+def tokenize(text: str) -> list[str]:
     words = (w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in _STOPWORDS)
     singular = (w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in words)
     return [_SYNONYMS.get(w, w) for w in singular]
@@ -59,7 +61,7 @@ class LocalRetriever:
                 score += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * self._lengths[i] / self._avg))
         return score
 
-    def search(self, query: str, tags: Sequence[str] = (), top: int = 3) -> List[Doc]:
+    def search(self, query: str, tags: Sequence[str] = (), top: int = 3) -> list[Doc]:
         """Documents for alarming tags always come first, then the best query matches."""
         terms = tokenize(query)
         ranked = []

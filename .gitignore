@@ -1,14 +1,10 @@
-# Personal files and backups: never publish
-private/
-_backup_*/
-SESSION_HANDOFF_*.md
-
 # Python
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 .pytest_cache/
+.ruff_cache/
 mlruns/
 mlflow.db
 

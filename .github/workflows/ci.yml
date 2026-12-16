@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
+      - name: Agent release gate
+        run: python -m src.cli eval
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run tests inside the image
+        run: docker build --target test .
+      - name: Build the runtime image
+        run: docker build --tag industrial-agentic-ai .
+      - name: Start the container and call the API
+        run: |
+          docker run --detach --name api --publish 8000:8000 industrial-agentic-ai
+          curl --fail --silent --retry 15 --retry-delay 1 --retry-all-errors http://localhost:8000/health
+          curl --fail --silent http://localhost:8000/agent/diagnose \
+            --header "Content-Type: application/json" \
+            --data '{"query": "Dryer outlet_temp spike", "telemetry": {"outlet_temp": 96.5, "flow_rate": 14, "pressure": 2.6}}' \
+            | grep HOLD_FOR_OPERATOR_APPROVAL
+      - name: Container logs
+        if: failure()
+        run: docker logs api
+
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform fmt -check -diff
+      - run: terraform init -backend=false
+      - run: terraform validate

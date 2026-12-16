@@ -1,4 +1,5 @@
 """Azure settings. Everything is optional: with none set, the app runs fully offline."""
+
 import os
 from dataclasses import dataclass
 
@@ -12,7 +13,7 @@ class Settings:
     search_index: str = "plant-docs"
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         return cls(
             openai_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT", "").rstrip("/"),
             chat_deployment=os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT", ""),

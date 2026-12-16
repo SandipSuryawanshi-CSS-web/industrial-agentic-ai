@@ -1,15 +1,15 @@
-from typing import Any, Dict, List, Optional, TypedDict
+from typing import Any, TypedDict
 
 
 class AgentState(TypedDict, total=False):
     query: str
-    telemetry: Dict[str, float]
-    data_problems: List[str]
-    breaches: List[Dict[str, Any]]
-    ml_result: Optional[Dict[str, Any]]
-    rag_context: List[Dict[str, str]]
+    telemetry: dict[str, float]
+    data_problems: list[str]
+    breaches: list[dict[str, Any]]
+    ml_result: dict[str, Any] | None
+    rag_context: list[dict[str, str]]
     safety_status: str
     requires_human_approval: bool
-    recommended_actions: List[str]
-    summary: Optional[str]
-    trace: List[str]
+    recommended_actions: list[str]
+    summary: str | None
+    trace: list[str]

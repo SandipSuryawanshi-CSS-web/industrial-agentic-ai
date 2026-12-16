@@ -1,4 +1,4 @@
-from typing import Mapping
+from collections.abc import Mapping
 
 from src.agents.specialists import DocumentAgent, SafetyAgent, SummaryAgent, TelemetryAgent
 from src.agents.state import AgentState
@@ -19,7 +19,7 @@ class Orchestrator:
         ]
 
     @classmethod
-    def from_env(cls) -> "Orchestrator":
+    def from_env(cls) -> Orchestrator:
         settings = Settings.from_env()
         retriever = None
         if settings.use_search:

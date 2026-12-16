@@ -1,10 +1,14 @@
 """Feature drift, measured in baseline standard deviations."""
-from typing import Any, Dict, Sequence
+
+from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 
 
-def compute_feature_drift(baseline: Sequence[float], current: Sequence[float], threshold: float = 1.0) -> Dict[str, Any]:
+def compute_feature_drift(
+    baseline: Sequence[float], current: Sequence[float], threshold: float = 1.0
+) -> dict[str, Any]:
     """Flag drift when the mean moves by more than `threshold` baseline standard deviations.
 
     A percentage of the mean hides real problems: 80 C to 96 C is only 20%, but passes the trip limit.

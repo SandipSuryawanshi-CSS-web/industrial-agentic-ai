@@ -2,9 +2,10 @@
 
 The limits are illustrative sample values, not engineering data for a real plant.
 """
+
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Dict, List, Mapping, Optional
 
 
 @dataclass(frozen=True)
@@ -13,12 +14,12 @@ class Tag:
     unit: str
     sensor_min: float  # outside this range the reading is a sensor fault, not a process value
     sensor_max: float
-    low: Optional[float] = None  # alarm when value < low
-    high: Optional[float] = None  # alarm when value > high
-    trip_high: Optional[float] = None  # interlock trip when value > trip_high
+    low: float | None = None  # alarm when value < low
+    high: float | None = None  # alarm when value > high
+    trip_high: float | None = None  # interlock trip when value > trip_high
 
 
-TAGS: Dict[str, Tag] = {
+TAGS: dict[str, Tag] = {
     t.name: t
     for t in (
         Tag("outlet_temp", "C", sensor_min=-20.0, sensor_max=250.0, low=72.0, high=88.0, trip_high=95.0),
@@ -26,10 +27,10 @@ TAGS: Dict[str, Tag] = {
         Tag("pressure", "bar", sensor_min=0.0, sensor_max=10.0, high=4.2, trip_high=4.2),
     )
 }
-FEATURES: List[str] = list(TAGS)
+FEATURES: list[str] = list(TAGS)
 
 
-def validate(telemetry: Mapping[str, float]) -> List[str]:
+def validate(telemetry: Mapping[str, float]) -> list[str]:
     """Return data-quality problems. An empty list means every tag is present and usable."""
     problems = [f"{name}: missing" for name in FEATURES if name not in telemetry]
     for name, value in telemetry.items():
@@ -43,9 +44,9 @@ def validate(telemetry: Mapping[str, float]) -> List[str]:
     return problems
 
 
-def limit_breaches(telemetry: Mapping[str, float]) -> List[Dict[str, object]]:
+def limit_breaches(telemetry: Mapping[str, float]) -> list[dict[str, object]]:
     """Check every readable tag against its limits, even if other tags are missing."""
-    breaches: List[Dict[str, object]] = []
+    breaches: list[dict[str, object]] = []
     for name, value in telemetry.items():
         tag = TAGS.get(name)
         if tag is None or not math.isfinite(value):

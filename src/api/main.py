@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -21,21 +21,21 @@ def invalid_request(_: Request, exc: RequestValidationError) -> JSONResponse:
 
 
 class TelemetryRequest(BaseModel):
-    telemetry: Dict[str, FiniteFloat] = Field(max_length=50)
+    telemetry: dict[str, FiniteFloat] = Field(max_length=50)
 
 
 class DiagnoseRequest(BaseModel):
     query: str = Field(min_length=1, max_length=2000)
-    telemetry: Dict[str, FiniteFloat] = Field(default_factory=dict, max_length=50)
+    telemetry: dict[str, FiniteFloat] = Field(default_factory=dict, max_length=50)
 
 
 @app.get("/health")
-def health() -> Dict[str, str]:
+def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
 @app.post("/predict-anomaly")
-def predict_anomaly(req: TelemetryRequest) -> Dict[str, Any]:
+def predict_anomaly(req: TelemetryRequest) -> dict[str, Any]:
     try:
         return score_telemetry(req.telemetry)
     except ValueError as e:
@@ -43,5 +43,5 @@ def predict_anomaly(req: TelemetryRequest) -> Dict[str, Any]:
 
 
 @app.post("/agent/diagnose")
-def diagnose(req: DiagnoseRequest) -> Dict[str, Any]:
+def diagnose(req: DiagnoseRequest) -> dict[str, Any]:
     return dict(orchestrator.run(req.query, req.telemetry))

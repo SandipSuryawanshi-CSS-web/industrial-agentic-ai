@@ -28,7 +28,8 @@ class TelemetryAgent:
         state["ml_result"] = None if state["data_problems"] else score_telemetry(telemetry)
         anomaly = state["ml_result"]["is_anomaly"] if state["ml_result"] else "not scored"
         state["trace"].append(
-            f"TelemetryAgent: problems={len(state['data_problems'])} breaches={len(state['breaches'])} anomaly={anomaly}"
+            f"TelemetryAgent: problems={len(state['data_problems'])} "
+            f"breaches={len(state['breaches'])} anomaly={anomaly}"
         )
         return state
 
@@ -63,11 +64,15 @@ class SafetyAgent:
         if emergency:
             actions.append(f"Operator reported '{emergency.group(0)}'. Follow the site emergency procedure now.")
         for b in state["breaches"]:
-            actions.append(f"{b['tag']} is {b['value']:g} {b['unit']}: {b['level']} limit is {b['limit']:g} {b['unit']}.")
+            actions.append(
+                f"{b['tag']} is {b['value']:g} {b['unit']}: {b['level']} limit is {b['limit']:g} {b['unit']}."
+            )
         if anomaly and not state["breaches"]:
             actions.append("No single limit is exceeded, but the tags do not move together as they normally do.")
         if state["data_problems"]:
-            actions.append("Fix these data problems before relying on the diagnosis: " + "; ".join(state["data_problems"]))
+            actions.append(
+                "Fix these data problems before relying on the diagnosis: " + "; ".join(state["data_problems"])
+            )
 
         if emergency or state["breaches"] or anomaly:
             status = HOLD
