@@ -5,6 +5,8 @@
 Diagnoses plant alerts by combining fixed safety limits, an anomaly model and document search.
 Runs offline by default. Azure OpenAI and Azure AI Search are optional.
 
+**Status:** early demo that runs on a PC with simulated data. Work on Azure has not started. See the [roadmap](#roadmap).
+
 **Why it matters:** a drifting flow meter can keep every tag inside its alarm limits. In the simulated tests below,
 limits alone caught 2.4% of those readings. The anomaly model caught 99.95%.
 
@@ -131,6 +133,17 @@ Keep passing `image_tag` on later applies, or Terraform will remove the app. Rem
 
 For CI/CD, create an Azure DevOps pipeline from `azure-pipelines.yml` and set the variables listed at the top of that file.
 Its service connection needs permission to build in the registry and update the Container App.
+
+## Roadmap
+Planned work, in order. Nothing here has started yet.
+
+- [ ] Set up the Azure account, budget alert and development VM
+- [ ] Deploy to Azure, then automate it from GitHub
+- [ ] Test document search with Azure AI Search and publish a score
+- [ ] Add an operator approval step with a stored record
+- [ ] Move the agents to LangGraph and add an MCP server
+- [ ] Add model tracking and retraining
+- [ ] Add login, a solution design document and a demo video
 
 ## Status and limits
 - Not yet deployed to Azure. The Azure code is tested only with fakes, and the Azure pipeline has not been run.
