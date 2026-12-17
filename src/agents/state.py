@@ -4,6 +4,8 @@ from typing import Any, TypedDict
 class AgentState(TypedDict, total=False):
     query: str
     telemetry: dict[str, float]
+    ages: dict[str, float] | None
+    not_live: list[str]
     data_problems: list[str]
     breaches: list[dict[str, Any]]
     ml_result: dict[str, Any] | None

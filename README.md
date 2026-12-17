@@ -38,7 +38,7 @@ Output, shortened:
 ```json
 {
   "trace": [
-    "TelemetryAgent: problems=0 breaches=2 anomaly=True",
+    "TelemetryAgent: problems=0 breaches=2 anomaly=True age=not checked",
     "DocumentAgent: 2 documents (local-bm25)",
     "SafetyAgent: HOLD_FOR_OPERATOR_APPROVAL"
   ],
@@ -57,6 +57,8 @@ Output, shortened:
 ## Design decisions
 - **The LLM never decides safety.** Fixed rules set the status before the LLM runs. Its text is dropped if it cites no document or an unknown one.
 - **Missing data is never NORMAL.** Missing, misnamed or impossible readings return `INSUFFICIENT_DATA`. A limit breach still raises an alarm when other tags are missing.
+- **Old data is never NORMAL.** Each tag has an age limit: 3 s for flow and pressure, 15 s for temperature, which changes
+  slowly. A frozen value returns `INSUFFICIENT_DATA`. An old value beyond a limit still raises a hold, marked as not live.
 - **The model finds what limits miss.** It learns how tags move together, using Mahalanobis distance.
 - **Failures degrade safely.** If Azure AI Search fails, local documents are used. If the LLM fails, the diagnosis is returned without a summary.
 - **No API keys.** Azure access uses Entra ID and a managed identity.
@@ -105,7 +107,7 @@ Other commands: `score`, `drift`, `train`, `eval`, `index`. Use `python -m src.c
 | `src/mlops` | Drift check and agent release gate |
 | `src/api`, `src/cli.py` | REST API and command line |
 | `src/telemetry` | Plant simulator and MQTT publisher |
-| `data`, `models` | Sample documents, 16 evaluation cases and the trained model |
+| `data`, `models` | Sample documents, 18 evaluation cases and the trained model |
 | `terraform` | Azure infrastructure |
 | `tests` | Automated tests |
 
@@ -136,6 +138,8 @@ Its service connection needs permission to build in the registry and update the 
 - Not yet deployed to Azure. The Azure code is tested only with fakes, and the Azure pipeline has not been run.
 - CI runs the tests, builds the Docker image, calls the running API and validates the Terraform code. It does not deploy.
 - Documents, limits and telemetry are illustrative samples, not data from a real plant.
+- Data age is checked only when the caller sends it (`age_seconds` in the API, `--age` in the CLI). The trace shows
+  `age=not checked` otherwise. The age limits are demo values, and the MQTT publisher does not send timestamps yet.
 - This is a decision-support demo, not a safety system. It never writes to a PLC or SCADA.
 - The approval flag is returned to the caller; there is no approval screen or stored record yet.
 - The API has no login. Terraform restricts it to one IP range.

@@ -14,6 +14,7 @@ class Tag:
     unit: str
     sensor_min: float  # outside this range the reading is a sensor fault, not a process value
     sensor_max: float
+    max_age_s: float  # older than this is not live: about three missed updates
     low: float | None = None  # alarm when value < low
     high: float | None = None  # alarm when value > high
     trip_high: float | None = None  # interlock trip when value > trip_high
@@ -22,9 +23,11 @@ class Tag:
 TAGS: dict[str, Tag] = {
     t.name: t
     for t in (
-        Tag("outlet_temp", "C", sensor_min=-20.0, sensor_max=250.0, low=72.0, high=88.0, trip_high=95.0),
-        Tag("flow_rate", "m3/h", sensor_min=0.0, sensor_max=60.0, low=18.0),
-        Tag("pressure", "bar", sensor_min=0.0, sensor_max=10.0, high=4.2, trip_high=4.2),
+        Tag(
+            "outlet_temp", "C", sensor_min=-20.0, sensor_max=250.0, max_age_s=15.0, low=72.0, high=88.0, trip_high=95.0
+        ),
+        Tag("flow_rate", "m3/h", sensor_min=0.0, sensor_max=60.0, max_age_s=3.0, low=18.0),
+        Tag("pressure", "bar", sensor_min=0.0, sensor_max=10.0, max_age_s=3.0, high=4.2, trip_high=4.2),
     )
 }
 FEATURES: list[str] = list(TAGS)
@@ -41,6 +44,24 @@ def validate(telemetry: Mapping[str, float]) -> list[str]:
             problems.append(f"{name}: not a finite number")
         elif not tag.sensor_min <= value <= tag.sensor_max:
             problems.append(f"{name}: {value:g} {tag.unit} is outside the sensor range")
+    return problems
+
+
+def age_problems(telemetry: Mapping[str, float], ages: Mapping[str, float] | None) -> dict[str, str]:
+    """Return tags whose value is not known to be live. `ages` is in seconds; None means age is not checked."""
+    if ages is None:
+        return {}
+    problems: dict[str, str] = {}
+    for name, tag in TAGS.items():
+        if name not in telemetry:
+            continue
+        age = ages.get(name)
+        if age is None:
+            problems[name] = f"{name}: age unknown"
+        elif not math.isfinite(age) or age < 0:
+            problems[name] = f"{name}: invalid age, check the clocks"
+        elif age > tag.max_age_s:
+            problems[name] = f"{name}: {age:g} s old, limit is {tag.max_age_s:g} s"
     return problems
 
 

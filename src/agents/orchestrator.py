@@ -28,8 +28,16 @@ class Orchestrator:
             retriever = AzureSearchRetriever(settings)
         return cls(retriever, Summarizer(settings) if settings.use_llm else None)
 
-    def run(self, query: str, telemetry: Mapping[str, float] | None = None) -> AgentState:
-        state: AgentState = {"query": query, "telemetry": dict(telemetry or {}), "trace": []}
+    def run(
+        self, query: str, telemetry: Mapping[str, float] | None = None, ages: Mapping[str, float] | None = None
+    ) -> AgentState:
+        """Diagnose one alert. `ages` gives each reading's age in seconds; without it, age is not checked."""
+        state: AgentState = {
+            "query": query,
+            "telemetry": dict(telemetry or {}),
+            "ages": None if ages is None else dict(ages),
+            "trace": [],
+        }
         for agent in self.agents:
             state = agent.run(state)
         return state

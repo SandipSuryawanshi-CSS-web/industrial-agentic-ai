@@ -27,6 +27,7 @@ class TelemetryRequest(BaseModel):
 class DiagnoseRequest(BaseModel):
     query: str = Field(min_length=1, max_length=2000)
     telemetry: dict[str, FiniteFloat] = Field(default_factory=dict, max_length=50)
+    age_seconds: dict[str, FiniteFloat] | None = Field(default=None, max_length=50)
 
 
 @app.get("/health")
@@ -44,4 +45,4 @@ def predict_anomaly(req: TelemetryRequest) -> dict[str, Any]:
 
 @app.post("/agent/diagnose")
 def diagnose(req: DiagnoseRequest) -> dict[str, Any]:
-    return dict(orchestrator.run(req.query, req.telemetry))
+    return dict(orchestrator.run(req.query, req.telemetry, req.age_seconds))

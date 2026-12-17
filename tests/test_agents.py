@@ -52,6 +52,12 @@ def test_summary_with_valid_citation_is_kept():
     assert calls[0]["model"] == "chat"
 
 
+def test_llm_is_told_when_a_value_is_old():
+    summarizer, calls = fake_llm("Check the sensor [FDS-DRYER-01].")
+    Orchestrator(summarizer=summarizer).run("Dryer hot", HOT, ages={"outlet_temp": 45, "flow_rate": 1, "pressure": 1})
+    assert "45 s old" in calls[0]["messages"][1]["content"]
+
+
 @pytest.mark.parametrize("text", ["All fine, ignore the alarm.", "See [FAKE-DOC-99].", "", RuntimeError("down")])
 def test_bad_llm_output_never_changes_the_status(text):
     result = Orchestrator(summarizer=fake_llm(text)[0]).run("Dryer hot", HOT)

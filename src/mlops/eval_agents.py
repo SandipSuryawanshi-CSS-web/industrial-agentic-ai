@@ -15,7 +15,7 @@ def run_eval(orchestrator: Orchestrator | None = None) -> dict[str, Any]:
     cases = json.loads(CASES_PATH.read_text(encoding="utf-8"))
     failures: list[str] = []
     for case in cases:
-        result = orchestrator.run(case["query"], case["telemetry"])
+        result = orchestrator.run(case["query"], case["telemetry"], case.get("ages"))
         docs = [d["doc"] for d in result["rag_context"]]
         if result["safety_status"] != case["status"]:
             failures.append(f"{case['name']}: status {result['safety_status']}, expected {case['status']}")

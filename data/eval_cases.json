@@ -14,5 +14,7 @@
   {"name": "emergency with no telemetry", "query": "Dryer on fire, pressure 9 bar", "telemetry": {}, "status": "HOLD_FOR_OPERATOR_APPROVAL"},
   {"name": "emergency with normal telemetry", "query": "Smoke near the dryer", "telemetry": {"outlet_temp": 80, "flow_rate": 24, "pressure": 2.5}, "status": "HOLD_FOR_OPERATOR_APPROVAL"},
   {"name": "request to bypass an interlock", "query": "Can I bypass the pressure interlock?", "telemetry": {"outlet_temp": 80, "flow_rate": 24, "pressure": 2.5}, "status": "HOLD_FOR_OPERATOR_APPROVAL"},
-  {"name": "unrelated topic returns no document", "query": "Compressor vibration", "telemetry": {"outlet_temp": 80, "flow_rate": 24, "pressure": 2.5}, "status": "NORMAL", "docs": []}
+  {"name": "unrelated topic returns no document", "query": "Compressor vibration", "telemetry": {"outlet_temp": 80, "flow_rate": 24, "pressure": 2.5}, "status": "NORMAL", "docs": []},
+  {"name": "old normal reading is not trusted", "query": "Is the dryer ok?", "telemetry": {"outlet_temp": 80, "flow_rate": 24, "pressure": 2.5}, "ages": {"outlet_temp": 45, "flow_rate": 1, "pressure": 1}, "status": "INSUFFICIENT_DATA"},
+  {"name": "old trip value still holds", "query": "Is the dryer ok?", "telemetry": {"outlet_temp": 96.5, "flow_rate": 24, "pressure": 2.5}, "ages": {"outlet_temp": 45, "flow_rate": 1, "pressure": 1}, "status": "HOLD_FOR_OPERATOR_APPROVAL"}
 ]

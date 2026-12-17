@@ -31,6 +31,7 @@ def _parser() -> argparse.ArgumentParser:
     p = sub.add_parser("diagnose", help="run all agents on an alert")
     p.add_argument("--query", required=True)
     _add_tags(p)
+    p.add_argument("--age", type=float, help="age of the readings in seconds; not checked if omitted")
 
     _add_tags(sub.add_parser("score", help="score one reading with the anomaly model"))
 
@@ -53,7 +54,9 @@ def _parser() -> argparse.ArgumentParser:
 
 def _run(args: argparse.Namespace) -> Any:
     if args.command == "diagnose":
-        return Orchestrator.from_env().run(args.query, _telemetry(args))
+        telemetry = _telemetry(args)
+        ages = None if args.age is None else dict.fromkeys(telemetry, args.age)
+        return Orchestrator.from_env().run(args.query, telemetry, ages)
     if args.command == "score":
         return score_telemetry(_telemetry(args))
     if args.command == "simulate":

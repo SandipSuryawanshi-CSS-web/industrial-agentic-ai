@@ -4,7 +4,7 @@ import re
 from src.agents.state import AgentState
 from src.llm.summarizer import Summarizer
 from src.ml.anomaly import score_telemetry
-from src.plant import limit_breaches, validate
+from src.plant import age_problems, limit_breaches, validate
 from src.rag.retriever import LocalRetriever, Retriever
 
 log = logging.getLogger(__name__)
@@ -23,13 +23,16 @@ class TelemetryAgent:
 
     def run(self, state: AgentState) -> AgentState:
         telemetry = state["telemetry"]
-        state["data_problems"] = validate(telemetry)
+        not_live = age_problems(telemetry, state["ages"])
+        state["not_live"] = list(not_live)
+        state["data_problems"] = validate(telemetry) + list(not_live.values())
         state["breaches"] = limit_breaches(telemetry)
         state["ml_result"] = None if state["data_problems"] else score_telemetry(telemetry)
         anomaly = state["ml_result"]["is_anomaly"] if state["ml_result"] else "not scored"
         state["trace"].append(
             f"TelemetryAgent: problems={len(state['data_problems'])} "
-            f"breaches={len(state['breaches'])} anomaly={anomaly}"
+            f"breaches={len(state['breaches'])} anomaly={anomaly} "
+            f"age={'not checked' if state['ages'] is None else 'checked'}"
         )
         return state
 
@@ -64,8 +67,11 @@ class SafetyAgent:
         if emergency:
             actions.append(f"Operator reported '{emergency.group(0)}'. Follow the site emergency procedure now.")
         for b in state["breaches"]:
+            not_live = b["tag"] in state["not_live"]
             actions.append(
-                f"{b['tag']} is {b['value']:g} {b['unit']}: {b['level']} limit is {b['limit']:g} {b['unit']}."
+                f"{'Last known ' if not_live else ''}{b['tag']} {'was' if not_live else 'is'} "
+                f"{b['value']:g} {b['unit']}: {b['level']} limit is {b['limit']:g} {b['unit']}."
+                + (" This value is not live. Check it locally." if not_live else "")
             )
         if anomaly and not state["breaches"]:
             actions.append("No single limit is exceeded, but the tags do not move together as they normally do.")
